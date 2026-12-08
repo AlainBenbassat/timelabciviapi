@@ -35,7 +35,7 @@ class ProjectRepository {
   private function projectQuery(): \Civi\Api4\Generic\DAOGetAction {
     return \Civi\Api4\Contact::get(FALSE)
       ->addSelect('id', 'display_name', 'Project_details.Streams', 'Project_details.Start_Date', 'Project_details.End_Date')
-      ->addWhere('contact_sub_type', '=', 'Project_timelab');
+      ->addWhere('contact_sub_type', 'CONTAINS', 'Project_timelab');
   }
 
   private function mapProject(array $project): array {
