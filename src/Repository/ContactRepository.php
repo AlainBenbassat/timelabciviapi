@@ -130,6 +130,9 @@ class ContactRepository {
     if (isset($contact['gdpr']['visible_name'])) {
       $contactFieldsToUpdate['GDPR.Display_name_as'] = $contact['gdpr']['visible_name'];
     }
+    if (isset($contact['image_URL'])) {
+      $contactFieldsToUpdate['image_URL'] = $contact['image_URL'];
+    }
 
     if ($contactFieldsToUpdate) {
       \Civi\Api4\Contact::update(FALSE)
@@ -143,6 +146,10 @@ class ContactRepository {
     }
     if (isset($contact['instagram'])) {
       $this->updateContactUrl($id, 8, $contact['instagram']);
+    }
+
+    if (isset($contact['telephone'])) {
+      $this->updateContactPhone($id, $contact['telephone']);
     }
   }
 
@@ -256,7 +263,7 @@ class ContactRepository {
     return $v;
   }
 
-  private function updateContactUrl(int $contactId, int $websiteTypeId, string $url): void {
+  private function updateContactUrl(int $contactId, int $websiteTypeId, ?string $url): void {
     // delete
     if (empty($url)) {
       \CRM_Core_DAO::executeQuery("delete from civicrm_website where contact_id = $contactId and website_type_id = $websiteTypeId");
@@ -283,6 +290,39 @@ class ContactRepository {
       \Civi\Api4\Website::update(FALSE)
         ->addValue('url', $url)
         ->addWhere('id', '=', $website['id'])
+        ->execute();
+    }
+  }
+
+  private function updateContactPhone(int $contactId, ?string $phone): void {
+    // delete
+    if (empty($phone)) {
+      \CRM_Core_DAO::executeQuery("delete from civicrm_phone where contact_id = $contactId");
+      return;
+    }
+
+    // add or update?
+    $p = \Civi\Api4\Phone::get(FALSE)
+      ->addWhere('contact_id', '=', $contactId)
+      ->addWhere('is_primary', '=', TRUE)
+      ->execute()
+      ->first();
+
+    if (empty($p)) {
+      // add
+      \Civi\Api4\Phone::create(FALSE)
+        ->addValue('contact_id', $contactId)
+        ->addValue('phone', $phone)
+        ->addValue('location_type_id', 1)
+        ->addValue('phone_type_id', 1)
+        ->addValue('is_primary', TRUE)
+        ->execute();
+    }
+    else {
+      // update
+      \Civi\Api4\Website::update(FALSE)
+        ->addValue('url', $phone)
+        ->addWhere('id', '=', $p['id'])
         ->execute();
     }
   }
