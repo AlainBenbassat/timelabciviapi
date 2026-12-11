@@ -320,8 +320,8 @@ class ContactRepository {
     }
     else {
       // update
-      \Civi\Api4\Website::update(FALSE)
-        ->addValue('url', $phone)
+      \Civi\Api4\Phone::update(FALSE)
+        ->addValue('phone', $phone)
         ->addWhere('id', '=', $p['id'])
         ->execute();
     }
